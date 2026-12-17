@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mafia & Among Us Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1021;
+      --card: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --purple: #8b5cf6;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #18234a 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 16px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fs-btn {
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      color: #dbeafe;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .title {
+      font-size: 19px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.24);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.25);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #04130a;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #1c1202;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .players-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip span {
+      cursor: pointer;
+      color: #fca5a5;
+      font-weight: bold;
+    }
+
+    .role-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .badge-alive {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .badge-ghost {
+      background: rgba(139, 92, 246, 0.25);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+    }
+
+    .roster {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .roster-item.dead {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">🎮 Mafiya & Among Us</div>
+      <button class="fs-btn" id="fsBtn" type="button">⛶ Katta ekran</button>
+    </div>
+
+    <!-- 1-BOSQICH: AVVAL NICK TANLASH -->
+    <div class="card" id="nickScreen">
+      <div class="title">Avval Nickingizni tanlang</div>
+      <div class="subtitle">O'yinga kirish uchun o'z nickingizni kiriting</div>
+
+      <input id="myNickInput" type="text" maxlength="20" placeholder="Sizning nikingiz (masalan: Shadow)" />
+      <button class="btn btn-primary" id="saveMyNickBtn" type="button">✅ Nickni tasdiqlash va kirish</button>
+    </div>
+
+    <!-- 2-BOSQICH: LOBBI VA O'YINCHILAR -->
+    <div class="card hidden" id="lobbyCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="font-size:13px; color:var(--muted);">
+          Sizning nick: <strong id="activeMyNick" style="color:#fff;">-</strong>
+        </div>
+        <button class="btn btn-ghost" id="changeNickBtn" type="button" style="padding:6px 10px; font-size:12px;">✏️ Nickni o'zgartirish</button>
+      </div>
+
+      <div class="title">Rejim va o'yinchilar</div>
+      <div class="subtitle">Kamida 9 kishi • Har biri o'z nickini qo'shadi</div>
+
+      <div class="mode-grid">
+        <button class="mode-btn active" type="button" data-mode="mafia">🕵️‍♂️ Mafiya</button>
+        <button class="mode-btn" type="button" data-mode="amongus">🚀 Among Us</button>
+      </div>
+
+      <div class="row">
+        <input id="nickInput" type="text" maxlength="20" placeholder="Yangi o'yinchi nickini yozing" />
+        <button class="btn btn-primary" id="addPlayerBtn" type="button">Qo'shish</button>
+      </div>
+
+      <div class="subtitle" id="countText">O'yinchilar: 0 / 9+</div>
+      <div class="players-list" id="playersList"></div>
+
+      <button class="btn btn-success" id="startGameBtn" type="button">▶ O'yinni boshlash</button>
+    </div>
+
+    <!-- 3-BOSQICH: O'YIN VA SPECTATE -->
+    <div class="card hidden" id="gameCard">
+      <div class="title" id="gameTitle">O'yin boshlandi!</div>
+      <div class="subtitle" id="gameHint">Telefonni navbat bilan uzating</div>
+
+      <div class="role-box">
+        <div id="statusBadge" class="badge badge-alive">🟢 TIRIK</div>
+        <div class="subtitle">Navbatdagi nick:</div>
+        <h2 id="currentNick" style="margin: 6px 0;">-</h2>
+
+        <div id="roleReveal" class="hidden" style="margin-top: 10px;">
+          <div style="font-size: 22px; font-weight: 800; color: #60a5fa;" id="roleName"></div>
+          <div class="subtitle" id="roleDesc" style="margin-top: 4px;"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary" id="showRoleBtn" type="button" style="flex:1;">👁 Rolni ko'rish</button>
+        <button class="btn btn-amber hidden" id="dieSpectateBtn" type="button" id="dieSpectateBtn">💀 O'ldim (Spectate)</button>
+      </div>
+
+      <button class="btn btn-success hidden" id="nextPlayerBtn" type="button">➡ Keyingi o'yinchi</button>
+
+      <!-- SPECTATE / KUZATUV PANELI (Among Us va barcha o'yinchilar uchun) -->
+      <div id="spectateSection" style="margin-top: 4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="font-size:13px; font-weight:700;">👻 Spectate / O'yinchilar holati</div>
+          <button class="btn btn-ghost" id="toggleRevealAllBtn" type="button" style="padding:6px 10px; font-size:11px;">
+            👁 Barcha rollarni ko'rish
+          </button>
+        </div>
+        <div class="subtitle" style="text-align:left; margin-top:3px;">
+          Among Us'da kim o'lsa, «O'ldir / Spectate» bosing — u 👻 Spectate holatiga o'tadi.
+        </div>
+        <div class="roster" id="rosterList"></div>
+      </div>
+
+      <button class="btn btn-danger" id="backLobbyBtn" type="button">↩ Lobbiga qaytish</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const fsBtn = document.getElementById("fsBtn");
+    let isTgFullscreen = false;
+
+    fsBtn.addEventListener("click", async () => {
+      try {
+        if (tg && !isTgFullscreen && typeof tg.requestFullscreen === "function") {
+          tg.requestFullscreen();
+          isTgFullscreen = true;
+          fsBtn.textContent = "🗗 Kichraytirish";
+          return;
+        }
+        if (tg && isTgFullscreen && typeof tg.exitFullscreen === "function") {
+          tg.exitFullscreen();
+          isTgFullscreen = false;
+          fsBtn.textContent = "⛶ Katta ekran";
+          return;
+        }
+      } catch (_) {}
+
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+        fsBtn.textContent = "🗗 Kichraytirish";
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+        fsBtn.textContent = "⛶ Katta ekran";
+      }
+    });
+
+    const nickScreen = document.getElementById("nickScreen");
+    const myNickInput = document.getElementById("myNickInput");
+    const saveMyNickBtn = document.getElementById("saveMyNickBtn");
+    const activeMyNick = document.getElementById("activeMyNick");
+    const changeNickBtn = document.getElementById("changeNickBtn");
+
+    const lobbyCard = document.getElementById("lobbyCard");
+    const gameCard = document.getElementById("gameCard");
+    const modeBtns = document.querySelectorAll(".mode-btn");
+    const nickInput = document.getElementById("nickInput");
+    const addPlayerBtn = document.getElementById("addPlayerBtn");
+    const playersList = document.getElementById("playersList");
+    const countText = document.getElementById("countText");
+    const startGameBtn = document.getElementById("startGameBtn");
+
+    const gameTitle = document.getElementById("gameTitle");
+    const gameHint = document.getElementById("gameHint");
+    const statusBadge = document.getElementById("statusBadge");
+    const currentNick = document.getElementById("currentNick");
+    const roleReveal = document.getElementById("roleReveal");
+    const roleName = document.getElementById("roleName");
+    const roleDesc = document.getElementById("roleDesc");
+    const showRoleBtn = document.getElementById("showRoleBtn");
+    const dieSpectateBtn = document.getElementById("dieSpectateBtn");
+    const nextPlayerBtn = document.getElementById("nextPlayerBtn");
+    const toggleRevealAllBtn = document.getElementById("toggleRevealAllBtn");
+    const rosterList = document.getElementById("rosterList");
+    const backLobbyBtn = document.getElementById("backLobbyBtn");
+
+    let myNick = localStorage.getItem("game_my_nick") || "";
+    let selectedMode = "mafia";
+    let players = [];
+    let assigned = [];
+    let currentIndex = 0;
+    let revealAllRoles = false;
+
+    function initNickScreen() {
+      if (myNick) {
+        myNickInput.value = myNick;
+        activeMyNick.textContent = myNick;
+        if (!players.includes(myNick)) {
+          players.unshift(myNick);
+          renderPlayers();
+        }
+        nickScreen.classList.add("hidden");
+        lobbyCard.classList.remove("hidden");
+      } else {
+        nickScreen.classList.remove("hidden");
+        lobbyCard.classList.add("hidden");
+      }
+    }
+
+    saveMyNickBtn.addEventListener("click", () => {
+      const val = myNickInput.value.trim();
+      if (!val) {
+        alert("Iltimos, avval nickingizni kiriting!");
+        return;
+      }
+      const oldNick = myNick;
+      myNick = val;
+      localStorage.setItem("game_my_nick", myNick);
+
+      if (oldNick) {
+        const oldIdx = players.findIndex(p => p.toLowerCase() === oldNick.toLowerCase());
+        if (oldIdx !== -1) players.splice(oldIdx, 1);
+      }
+      if (!players.some(p => p.toLowerCase() === myNick.toLowerCase())) {
+        players.unshift(myNick);
+      }
+
+      activeMyNick.textContent = myNick;
+      renderPlayers();
+      nickScreen.classList.add("hidden");
+      lobbyCard.classList.remove("hidden");
+    });
+
+    changeNickBtn.addEventListener("click", () => {
+      lobbyCard.classList.add("hidden");
+      nickScreen.classList.remove("hidden");
+      myNickInput.focus();
+    });
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        modeBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    function renderPlayers() {
+      playersList.innerHTML = "";
+      players.forEach((nick, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        const tag = nick === myNick ? " (Siz)" : "";
+        chip.innerHTML = `${nick}${tag} <span data-idx="${idx}">×</span>`;
+        chip.querySelector("span").onclick = () => {
+          players.splice(idx, 1);
+          renderPlayers();
+        };
+        playersList.appendChild(chip);
+      });
+      countText.textContent = `O'yinchilar: ${players.length} / 9+`;
+    }
+
+    function addPlayer() {
+      const nick = nickInput.value.trim();
+      if (!nick) return;
+      if (players.some(p => p.toLowerCase() === nick.toLowerCase())) {
+        alert("Bu nick allaqachon kiritilgan!");
+        return;
+      }
+      players.push(nick);
+      nickInput.value = "";
+      renderPlayers();
+    }
+
+    addPlayerBtn.addEventListener("click", addPlayer);
+    nickInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addPlayer();
+    });
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    startGameBtn.addEventListener("click", () => {
+      if (players.length < 9) {
+        alert("Kamida 9 ta o'yinchi nickini kiriting!");
+        return;
+      }
+
+      const shuffledPlayers = shuffle([...players]);
+      const pool = [];
+
+      if (selectedMode === "mafia") {
+        const mafiaCount = Math.max(2, Math.floor(players.length / 4));
+        for (let i = 0; i < mafiaCount; i++) {
+          pool.push({ name: "🕵️‍♂️ Mafia", desc: "Tunda qurbon tanlang va yashirining." });
+        }
+        pool.push({ name: "🩺 Shifokor", desc: "Har kecha bitta o'yinchini qutqaring." });
+        pool.push({ name: "🔍 Detektiv", desc: "Tunda o'yinchilarni tekshiring." });
+        while (pool.length < players.length) {
+          pool.push({ name: "🧑 Tinch aholi", desc: "Muhokamada Mafiyani toping!" });
+        }
+        gameTitle.textContent = "🕵️‍♂️ MAFIYA";
+        gameHint.textContent = "Telefonni navbat bilan uzating";
+      } else {
+        const impCount = players.length < 12 ? 2 : 3;
+        for (let i = 0; i < impCount; i++) {
+          pool.push({ name: "🔪 Impostor", desc: "Ekipajni sezdirmay yo'q qiling." });
+        }
+        while (pool.length < players.length) {
+          pool.push({ name: "🚀 Crewmate", desc: "Vazifalarni bajaring va Impostorni toping!" });
+        }
+        gameTitle.textContent = "🚀 AMONG US";
+        gameHint.textContent = "O'lib qolganlar 👻 Spectate holatiga o'tadi";
+      }
+
+      shuffle(pool);
+      assigned = shuffledPlayers.map((nick, i) => ({
+        nick,
+        role: pool[i],
+        alive: true
+      }));
+      currentIndex = 0;
+      revealAllRoles = false;
+      toggleRevealAllBtn.textContent = "👁 Barcha rollarni ko'rish";
+
+      lobbyCard.classList.add("hidden");
+      gameCard.classList.remove("hidden");
+      showCurrentPlayer();
+      renderRoster();
+    });
+
+    function showCurrentPlayer() {
+      const item = assigned[currentIndex];
+      currentNick.textContent = item.nick;
+      roleReveal.classList.add("hidden");
+      showRoleBtn.classList.remove("hidden");
+      nextPlayerBtn.classList.add("hidden");
+
+      if (item.alive) {
+        statusBadge.className = "badge badge-alive";
+        statusBadge.textContent = "🟢 TIRIK";
+        dieSpectateBtn.classList.remove("hidden");
+      } else {
+        statusBadge.className = "badge badge-ghost";
+        statusBadge.textContent = "👻 SPECTATE (O'lgan)";
+        dieSpectateBtn.classList.add("hidden");
+      }
+    }
+
+    showRoleBtn.addEventListener("click", () => {
+      const item = assigned[currentIndex];
+      roleName.textContent = item.role.name;
+      roleDesc.textContent = item.alive
+        ? item.role.desc
+        : "Siz o'lgansiz va 👻 Spectate rejimida o'yinni kuzatyapsiz.";
+      roleReveal.classList.remove("hidden");
+      showRoleBtn.classList.add("hidden");
+      nextPlayerBtn.classList.remove("hidden");
+      nextPlayerBtn.textContent =
+        currentIndex < assigned.length - 1 ? "➡ Keyingi o'yinchi" : "✅ Hammaga ko'rsatildi";
+    });
+
+    dieSpectateBtn.addEventListener("click", () => {
+      assigned[currentIndex].alive = false;
+      showCurrentPlayer();
+      renderRoster();
+    });
+
+    nextPlayerBtn.addEventListener("click", () => {
+      if (currentIndex < assigned.length - 1) {
+        currentIndex++;
+        showCurrentPlayer();
+      } else {
+        alert("Barcha rollar ko'rsatildi!");
+      }
+    });
+
+    toggleRevealAllBtn.addEventListener("click", () => {
+      revealAllRoles = !revealAllRoles;
+      toggleRevealAllBtn.textContent = revealAllRoles
+        ? "🙈 Rollarni yashirish"
+        : "👁 Barcha rollarni ko'rish";
+      renderRoster();
+    });
+
+    function renderRoster() {
+      rosterList.innerHTML = "";
+      assigned.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = `roster-item ${p.alive ? "" : "dead"}`;
+
+        const statusText = p.alive ? "🟢 Tirik" : "👻 Spectate";
+        const roleText = (revealAllRoles || !p.alive) ? ` • <strong>${p.role.name}</strong>` : "";
+
+        const actionBtn = document.createElement("button");
+        actionBtn.className = `mini-btn ${p.alive ? "btn-danger" : "btn-ghost"}`;
+        actionBtn.textContent = p.alive ? "💀 O'ldir (Spectate)" : "↩ Tiriltir";
+        actionBtn.onclick = () => {
+          assigned[idx].alive = !assigned[idx].alive;
+          if (idx === currentIndex) showCurrentPlayer();
+          renderRoster();
+        };
+
+        div.innerHTML = `<div><strong>${p.nick}</strong> <span style="font-size:11px; color:var(--muted);">(${statusText}${roleText})</span></div>`;
+        div.appendChild(actionBtn);
+        rosterList.appendChild(div);
+      });
+    }
+
+    backLobbyBtn.addEventListener("click", () => {
+      gameCard.classList.add("hidden");
+      lobbyCard.classList.remove("hidden");
+    });
+
+    initNickScreen();
+  </script>
+</body>
+</html>
